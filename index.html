@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SETL — Sustainable Energy Technology Laboratory | Kyung Hee University</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
 <meta name="description" content="Sustainable Energy Technology Laboratory (SETL) led by Prof. Jung Tae Lee at Kyung Hee University. Advancing next-generation electrochemical energy storage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,10 +62,17 @@ body {
 }
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   text-decoration: none;
   color: var(--ink);
+}
+.brand-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
 }
 .brand-mark { font-size: 21px; font-weight: 700; letter-spacing: 0.02em; }
 .brand-sub {
@@ -502,6 +510,7 @@ main { flex: 1; }
 <header class="site-header">
   <div class="nav-inner">
     <a class="brand" href="#home">
+      <img class="brand-logo" src="logo.jpg" alt="SETL Logo">
       <span class="brand-mark">SETL</span>
       <span class="brand-sub">Sustainable Energy Technology Laboratory</span>
     </a>
@@ -758,6 +767,12 @@ function openModal(html) {
 document.getElementById('modalClose').onclick = () => document.getElementById('modalBackdrop').classList.remove('open');
 document.getElementById('modalBackdrop').onclick = e => { if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open'); };
 document.getElementById('lbBackdrop').onclick = () => document.getElementById('lbBackdrop').classList.remove('open');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    document.getElementById('lbBackdrop').classList.remove('open');
+  }
+});
 
 // Carousel Helper
 function mountCarousel(containerId, slides, intervalMs) {
