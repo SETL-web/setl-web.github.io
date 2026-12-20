@@ -976,7 +976,18 @@ function renderPeople() {
     card.onclick = () => {
       const p = state.people[parseInt(card.dataset.idx, 10)];
       const cn = (p.Name || '').toLowerCase().trim(), cm = cn.replace(/\s+/g, '');
-      const mPubs = state.pubs.filter(pub => { const a = (pub.Authors || '').toLowerCase(); return a.includes(cn) || a.replace(/\s+/g, '').includes(cm); });
+      const mPubs = state.pubs.filter(pub => { const a = (pub.Authors || '').toLowerCase(); return a.includes(cn) || a.replace(/\s+/g, '').includes(cm); })
+        .map(pub => {
+          const parts = String(pub.Authors || '').split(/,|\band\b/i).map(s => s.trim()).filter(Boolean);
+          const idx = parts.findIndex(part => {
+            const lp = part.toLowerCase();
+            return lp.includes(cn) || lp.replace(/\s+/g, '').includes(cm);
+          });
+          const isFirst = idx === 0 || (idx > 0 && /[‡†]/.test(parts[idx]));
+          return { ...pub, _isFirst: isFirst };
+        });
+      const firstCnt = mPubs.filter(x => x._isFirst).length;
+      const coCnt = mPubs.length - firstCnt;
       const confs = (p.Conferences || '').split(' || ').filter(Boolean);
       const awards = (p.Awards || '').split(' || ').filter(Boolean);
       openModal(`
@@ -994,7 +1005,12 @@ function renderPeople() {
           </div>
         </div>
         ${p.ResearchInterest ? `<div class="modal-sec"><h4>Research Interest</h4><p style="font-size:14px;">${esc(p.ResearchInterest)}</p></div>` : ''}
-        ${mPubs.length ? `<div class="modal-sec"><h4>Publications (${mPubs.length})</h4><ul class="modal-list">${mPubs.map(pub => `<li><strong>${esc(pub.Title)}</strong><br><span style="font-size:12.5px;color:var(--accent);font-style:italic;">${esc(pub.Journal || pub.Status)}</span> <span style="font-size:12px;">${pub.Date ? '(' + esc(pub.Date) + ')' : ''}</span></li>`).join('')}</ul></div>` : ''}
+        ${mPubs.length ? `<div class="modal-sec"><h4>Publications (${mPubs.length} · 1st Author: ${firstCnt}, Co-author: ${coCnt})</h4><ul class="modal-list">${mPubs.map(pub => {
+          const badge = pub._isFirst
+            ? '<span style="display:inline-block;font-family:Inter,sans-serif;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:#18181b;color:#fff;margin-right:6px;vertical-align:middle;">1st Author</span>'
+            : '<span style="display:inline-block;font-family:Inter,sans-serif;font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:#f8f9fa;color:#52525b;border:1px solid #d1d5db;margin-right:6px;vertical-align:middle;">Co-author</span>';
+          return `<li>${badge}<strong>${esc(pub.Title)}</strong><br><span style="font-size:12.5px;color:var(--accent);font-style:italic;">${esc(pub.Journal || pub.Status)}</span> <span style="font-size:12px;">${pub.Date ? '(' + esc(pub.Date) + ')' : ''}</span></li>`;
+        }).join('')}</ul></div>` : ''}
         ${confs.length ? `<div class="modal-sec"><h4>Conferences (${confs.length})</h4><ul class="modal-list">${confs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${awards.length ? `<div class="modal-sec"><h4>Honors &amp; Awards (${awards.length})</h4><ul class="modal-list">${awards.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       `);
