@@ -759,18 +759,41 @@ const TRACKS = [
 
 let state = { pubs: [], people: [], photos: [], media: [], researchImgs: {} };
 
-// Modals
+// Modals + ESC + Mobile Back (iOS swipe-back & Android back button)
+let modalOpenState = false;
+function closeOverlays(fromPopState) {
+  const m = document.getElementById('modalBackdrop');
+  const lb = document.getElementById('lbBackdrop');
+  const wasOpen = m.classList.contains('open') || lb.classList.contains('open');
+  m.classList.remove('open');
+  lb.classList.remove('open');
+  if (!fromPopState && wasOpen && modalOpenState) {
+    modalOpenState = false;
+    if (history.state && history.state.setlOverlay) history.back();
+  } else if (fromPopState) {
+    modalOpenState = false;
+  }
+}
+function pushOverlayState() {
+  if (!modalOpenState) {
+    history.pushState({ setlOverlay: true }, '', location.href);
+    modalOpenState = true;
+  }
+}
 function openModal(html) {
   document.getElementById('modalBody').innerHTML = html;
   document.getElementById('modalBackdrop').classList.add('open');
+  pushOverlayState();
 }
-document.getElementById('modalClose').onclick = () => document.getElementById('modalBackdrop').classList.remove('open');
-document.getElementById('modalBackdrop').onclick = e => { if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open'); };
-document.getElementById('lbBackdrop').onclick = () => document.getElementById('lbBackdrop').classList.remove('open');
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    document.getElementById('modalBackdrop').classList.remove('open');
-    document.getElementById('lbBackdrop').classList.remove('open');
+document.getElementById('modalClose').onclick = () => closeOverlays(false);
+document.getElementById('modalBackdrop').onclick = e => { if (e.target.id === 'modalBackdrop') closeOverlays(false); };
+document.getElementById('lbBackdrop').onclick = () => closeOverlays(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(false); });
+window.addEventListener('popstate', () => {
+  const m = document.getElementById('modalBackdrop');
+  const lb = document.getElementById('lbBackdrop');
+  if (m.classList.contains('open') || lb.classList.contains('open')) {
+    closeOverlays(true);
   }
 });
 
@@ -1072,6 +1095,7 @@ function renderPubs() {
       document.getElementById('lbImg').src = el.dataset.src;
       document.getElementById('lbCap').textContent = el.dataset.cap;
       document.getElementById('lbBackdrop').classList.add('open');
+      pushOverlayState();
     };
   });
 }
