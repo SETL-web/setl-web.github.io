@@ -859,7 +859,7 @@ function openResearchModal(tr) {
         ${p.ImageURL ? `<div class="rep-thumb"><img src="${esc(p.ImageURL)}" loading="lazy"></div>` : ''}
         <div style="flex:1;min-width:0;">
           <div style="font-size:14.5px;font-weight:600;margin-bottom:4px;">${p.URL ? `<a href="${esc(p.URL)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${esc(p.Title)}</a>` : esc(p.Title)}</div>
-          <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:4px;">${esc(p.Authors)}</div>
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:4px;">${highlightLabMembers(p.Authors)}</div>
           <div style="font-size:12.5px;font-style:italic;color:var(--accent);font-weight:600;">${esc(p.Journal || p.Status)} ${p.Date ? '(' + esc(p.Date) + ')' : ''}</div>
         </div>
       </article>`).join('') || '<div class="empty">No linked publications yet.</div>'}</div>`);
@@ -1042,6 +1042,27 @@ function renderPeople() {
   });
 }
 
+function highlightLabMembers(authors) {
+  let html = esc(authors);
+  const names = state.people.map(p => (p.Name || '').trim()).filter(Boolean);
+  if (!names.length) return html.replace(/(Jung Tae Lee[*‡†]*)/gi, '<strong>$1</strong>');
+  // Build regex matching both spaced ("Tae Hwa Hong") and compact first-name ("Taehwa Hong") + optional *, ‡, †
+  const patterns = [];
+  names.forEach(n => {
+    const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    patterns.push(escaped);
+    const parts = n.split(/\s+/);
+    if (parts.length === 3) {
+      // e.g. "Tae Hwa Hong" -> also match "Taehwa Hong" and "Tae-Hwa Hong"
+      patterns.push(parts[0] + '[- ]?' + parts[1] + ' ' + parts[2]);
+    }
+  });
+  // Sort longest first so partial names never split longer names
+  patterns.sort((a, b) => b.length - a.length);
+  const re = new RegExp('\\b(' + patterns.join('|') + ')([*‡†]*)', 'gi');
+  return html.replace(re, '<strong>$1$2</strong>');
+}
+
 // Publications Renderer
 let activePubYr = 'All';
 function renderPubs() {
@@ -1077,7 +1098,7 @@ function renderPubs() {
         <div class="pub-body">
           <div class="pub-meta-top">${num ? `<span class="pub-num">#${num}</span>` : ''}${p.Year === 'Upcoming' && p.Status ? `<span class="badge-upcoming">${esc(p.Status)}</span>` : ''}</div>
           <h3 class="pub-title">${p.URL ? `<a href="${esc(p.URL)}" target="_blank" rel="noopener">${esc(p.Title)}</a>` : esc(p.Title)}</h3>
-          <p class="pub-authors">${esc(p.Authors).replace(/(Jung Tae Lee\*?)/g, '<strong>$1</strong>')}</p>
+          <p class="pub-authors">${highlightLabMembers(p.Authors)}</p>
           <div class="pub-footer">
             ${p.Journal ? `<span class="pub-journal">${esc(p.Journal)}</span>` : ''}
             ${p.Date ? `<span>(${esc(p.Date)})</span>` : ''}
