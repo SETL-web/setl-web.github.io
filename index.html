@@ -1168,7 +1168,10 @@ Promise.all([
   loadSheet('Media').catch(() => []),
   loadSheet('Research').catch(() => [])
 ]).then(([pubs, people, photos, media, resRows]) => {
-  state.pubs = pubs;
+  state.pubs = pubs.map(p => ({
+    ...p,
+    Year: p.Year || ((p.Status && !/^published$/i.test(p.Status)) ? 'Upcoming' : (p.Date ? String(p.Date).slice(0, 4) : 'Upcoming'))
+  }));
   state.people = people;
   state.photos = photos;
   state.media = media.map(r => { const p = parseMediaDate(r.Date); return { ...r, _year: p.year, _sortKey: p.sortKey }; }).sort((a, b) => b._sortKey - a._sortKey);
