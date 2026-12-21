@@ -886,6 +886,15 @@ function renderResearch() {
 // People Renderer
 let activePeopleCat = 'All';
 const PHD_ORDER = ['hyeonji jang', 'yoon hak lee', 'tae hwa hong', 'dong jun kim'];
+const LAB_MANAGER_HISTORY = {
+  'hyeonji jang': '1st Lab Manager (2019. Dec. ~ 2023. Mar.)',
+  'han young jung': '2nd Lab Manager (2023. Mar. ~ 2024. Mar.)',
+  'hyun wook jung': '3rd Lab Manager (2024. Mar. ~ 2025. Sep.)',
+  'tae hwa hong': '4th Lab Manager (2025. Sep. ~ Present)'
+};
+function isCurrentLabManager(p) {
+  return (p.Name || '').toLowerCase().trim() === 'tae hwa hong';
+}
 function getDegreeLabel(p) {
   if (p.DegreeInfo) return p.DegreeInfo;
   const cat = p.Category || '';
@@ -975,7 +984,7 @@ function renderPeople() {
         <article class="member-card" data-idx="${i}">
           <div class="member-photo-wrap">
             ${p.PhotoURL ? `<img src="${esc(p.PhotoURL)}" alt="${esc(p.Name)}" loading="lazy">` : ''}
-            ${p.Role ? `<span class="role-badge">${esc(p.Role)}</span>` : ''}
+            ${isCurrentLabManager(p) ? '<span class="role-badge">Lab Manager</span>' : ''}
           </div>
           <div class="member-body">
             <h3 class="member-name">${esc(p.Name)}</h3>
@@ -1014,11 +1023,12 @@ function renderPeople() {
       const coCnt = mPubs.length - firstCnt;
       const confs = (p.Conferences || '').split(' || ').filter(Boolean);
       const awards = (p.Awards || '').split(' || ').filter(Boolean);
+      const mgrHistory = LAB_MANAGER_HISTORY[cn] || (p.Role && p.Category !== 'Professor' ? p.Role : '');
       openModal(`
         <div class="modal-head">
           ${p.PhotoURL ? `<img src="${esc(p.PhotoURL)}">` : ''}
           <div>
-            <div class="pi-role">${esc(getDegreeLabel(p))}${p.Role ? ' · ' + esc(p.Role) : ''}</div>
+            <div class="pi-role">${esc(getDegreeLabel(p))}${isCurrentLabManager(p) ? ' · Lab Manager' : ''}</div>
             <h2 style="font-size:22px;margin:2px 0 4px;">${esc(p.Name)}</h2>
             ${p.Period ? `<div class="member-period">${esc(p.Period)}</div>` : ''}
             ${p.Position ? `<p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:10px;">${esc(p.Position)}</p>` : ''}
@@ -1028,6 +1038,7 @@ function renderPeople() {
             </div>
           </div>
         </div>
+        ${mgrHistory ? `<div class="modal-sec"><h4>Lab Service</h4><p style="font-size:14px;color:var(--ink);">${esc(mgrHistory)}</p></div>` : ''}
         ${p.ResearchInterest ? `<div class="modal-sec"><h4>Research Interest</h4><p style="font-size:14px;">${esc(p.ResearchInterest)}</p></div>` : ''}
         ${mPubs.length ? `<div class="modal-sec"><h4>Publications (${mPubs.length} · 1st Author: ${firstCnt}, Co-author: ${coCnt})</h4><ul class="modal-list">${mPubs.map(pub => {
           const badge = pub._isFirst
