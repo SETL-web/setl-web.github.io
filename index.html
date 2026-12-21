@@ -1065,12 +1065,13 @@ function highlightLabMembers(authors) {
 
 // Publications Renderer
 let activePubYr = 'All';
+let upcomingExpanded = false;
 function renderPubs() {
   const years = [...new Set(state.pubs.map(p => p.Year || 'Other'))].sort((a, b) => a === 'Upcoming' ? -1 : b === 'Upcoming' ? 1 : b.localeCompare(a));
   const tabList = ['All', ...years.filter(y => y === 'Upcoming' || parseInt(y, 10) >= 2020), ...(years.some(y => y !== 'Upcoming' && parseInt(y, 10) < 2020) ? ['~2019'] : [])];
   const tEl = document.getElementById('pubTabs');
   tEl.innerHTML = tabList.map(y => `<button class="tab-btn ${y === activePubYr ? 'active' : ''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
-  tEl.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => { activePubYr = b.dataset.y; renderPubs(); }; });
+  tEl.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => { activePubYr = b.dataset.y; if (activePubYr === 'Upcoming') upcomingExpanded = true; renderPubs(); }; });
 
   const q = document.getElementById('pubSearch').value.trim().toLowerCase();
   const filtered = state.pubs.filter(p => {
@@ -1090,7 +1091,21 @@ function renderPubs() {
 
   let html = '';
   for (const [yr, list] of groups.entries()) {
-    html += `<div class="year-heading"><h2>${esc(yr === 'Upcoming' ? 'Upcoming Publications' : yr)}</h2><span class="year-count">${list.length}</span><div class="year-line"></div></div><div class="pub-list">`;
+    const isUpc = yr === 'Upcoming';
+    const isOpen = !isUpc || activePubYr === 'Upcoming' || !!q || upcomingExpanded;
+    if (isUpc) {
+      html += `<div class="year-heading" id="upcomingToggle" style="cursor:pointer;user-select:none;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;" title="Click to toggle Upcoming Publications">
+        <span style="font-size:13px;color:var(--ink-muted);transition:transform 0.15s;display:inline-block;transform:rotate(${isOpen ? '90deg' : '0deg'});">▸</span>
+        <h2 style="font-size:17.5px;">Upcoming Publications</h2>
+        <span class="year-count">${list.length}</span>
+        <div class="year-line"></div>
+        <span style="font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-subtle);">${isOpen ? 'Hide' : 'Click to expand'}</span>
+      </div>`;
+      if (!isOpen) continue;
+      html += '<div class="pub-list">';
+    } else {
+      html += `<div class="year-heading"><h2>${esc(yr)}</h2><span class="year-count">${list.length}</span><div class="year-line"></div></div><div class="pub-list">`;
+    }
     list.forEach(p => {
       const num = pubIdx.get(p);
       html += `<article class="pub-card">
@@ -1111,6 +1126,10 @@ function renderPubs() {
   }
   const c = document.getElementById('pubContainer');
   c.innerHTML = html;
+  const upcToggle = document.getElementById('upcomingToggle');
+  if (upcToggle) {
+    upcToggle.onclick = () => { upcomingExpanded = !upcomingExpanded; renderPubs(); };
+  }
   c.querySelectorAll('.pub-thumb').forEach(el => {
     el.onclick = () => {
       document.getElementById('lbImg').src = el.dataset.src;
