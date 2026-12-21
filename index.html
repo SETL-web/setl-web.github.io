@@ -1180,14 +1180,14 @@ Promise.all([
   // KPIs
   document.getElementById('kpiMembers').textContent = people.filter(p => p.Category !== 'Alumni').length;
   document.getElementById('kpiAlumni').textContent = people.filter(p => p.Category === 'Alumni').length;
-  document.getElementById('kpiPubTotal').textContent = pubs.length;
-  document.getElementById('kpiPubUpcoming').textContent = pubs.filter(p => p.Year === 'Upcoming').length;
-  document.getElementById('kpiPubLatest').textContent = pubs.filter(p => p.Year !== 'Upcoming').map(r => parseInt(r.Year, 10)).filter(Boolean).sort((a,b) => b-a)[0] || '—';
+  document.getElementById('kpiPubTotal').textContent = state.pubs.length;
+  document.getElementById('kpiPubUpcoming').textContent = state.pubs.filter(p => p.Year === 'Upcoming').length;
+  document.getElementById('kpiPubLatest').textContent = state.pubs.filter(p => p.Year !== 'Upcoming').map(r => parseInt(r.Year, 10)).filter(Boolean).sort((a,b) => b-a)[0] || '—';
   document.getElementById('kpiMediaTotal').textContent = state.media.length;
   document.getElementById('kpiMediaLatest').textContent = state.media[0] && state.media[0]._year ? state.media[0]._year : '—';
 
   // Home 3-item Carousels
-  mountCarousel('homePubCarousel', pubs.filter(r => r.Year !== 'Upcoming' && r.ImageURL).slice(0, 3).map(p => ({
+  mountCarousel('homePubCarousel', state.pubs.filter(r => r.Year !== 'Upcoming' && r.ImageURL).slice(0, 3).map(p => ({
     img: p.ImageURL, title: p.Title, url: p.URL || '#publications', metaAccent: p.Journal || p.Year, metaRest: p.Date || p.Year
   })), 5000);
   mountCarousel('homeMediaCarousel', state.media.filter(r => r.ImageURL).slice(0, 3).map(m => ({
