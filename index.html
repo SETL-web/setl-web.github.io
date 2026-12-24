@@ -733,7 +733,7 @@ const TRACKS = [
   },
   {
     id: 'beyond', num: '02 · BEYOND LI-ION', title: 'Next-generation Battery Chemistries',
-    shortDesc: 'Alkali metal–chalcogen (Li–S, Li–Se, Li–Te), aqueous zinc, and sodium-ion chemistries engineered for high capacity and stability.',
+    shortDesc: 'Alkali metal–chalcogen (Li–S, Li–Se, Te), aqueous zinc, and sodium-ion chemistries engineered for high capacity and stability.',
     detail: 'We are actively involved in the comprehensive investigation of alkali metal–chalcogen batteries, spanning from fundamental studies to real-world applications. Our efforts are focused on exploring various strategies to improve key aspects of alkali metal (Li, Na, and K)–chalcogen (S, Se, and Te) battery systems, including voltage hysteresis, reaction kinetics, and long-term stability.',
     match: t => (/li[–-]s\b|lithium[–-]sulfur|li[–-]se\b|lithium[–-]selenium|chalcogen|aqueous zinc|zinc powder|zinc batter|sodium[–-]ion|na[–-]ion|tellurium|te-based|span\b/i.test(t) && !/dry-process|solvent-free|sovlent-free/i.test(t))
   },
@@ -886,6 +886,7 @@ function renderResearch() {
 // People Renderer
 let activePeopleCat = 'All';
 const PHD_ORDER = ['hyeonji jang', 'yoon hak lee', 'tae hwa hong', 'dong jun kim'];
+const ALUMNI_ORDER = ['jea duk kim', 'han young jung', 'jung seok lee', 'hyun wook jung', 'seung min ko', 'jae seong lee'];
 const LAB_MANAGER_HISTORY = {
   'hyeonji jang': '1st Lab Manager (2019. Dec. ~ 2023. Mar.)',
   'han young jung': '2nd Lab Manager (2023. Mar. ~ 2024. Mar.)',
@@ -973,6 +974,12 @@ function renderPeople() {
         if (cat === 'Ph.D. Course') {
           const ia = PHD_ORDER.indexOf((a.p.Name || '').toLowerCase().trim());
           const ib = PHD_ORDER.indexOf((b.p.Name || '').toLowerCase().trim());
+          const ra = ia === -1 ? 999 : ia, rb = ib === -1 ? 999 : ib;
+          if (ra !== rb) return ra - rb;
+        }
+        if (cat === 'Alumni') {
+          const ia = ALUMNI_ORDER.indexOf((a.p.Name || '').toLowerCase().trim());
+          const ib = ALUMNI_ORDER.indexOf((b.p.Name || '').toLowerCase().trim());
           const ra = ia === -1 ? 999 : ia, rb = ib === -1 ? 999 : ib;
           if (ra !== rb) return ra - rb;
         }
